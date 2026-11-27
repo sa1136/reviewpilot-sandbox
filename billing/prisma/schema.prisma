@@ -1,0 +1,79 @@
+// Generated with `prisma db pull`. Schema changes are plain SQL in db/migrations.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("BILLING_DATABASE_URL")
+}
+
+model Account {
+  id               Int               @id @default(autoincrement())
+  name             String
+  plan             String
+  status           String
+  apiKeys          String[]          @map("api_keys")
+  invoices         Invoice[]
+  featureOverrides FeatureOverride[]
+
+  @@map("accounts")
+}
+
+model FeatureOverride {
+  accountId Int     @map("account_id")
+  feature   String
+  enabled   Boolean
+  account   Account @relation(fields: [accountId], references: [id])
+
+  @@id([accountId, feature])
+  @@map("feature_overrides")
+}
+
+model Price {
+  id              Int    @id @default(autoincrement())
+  code            String @unique
+  unitAmountCents Int    @map("unit_amount_cents")
+  currency        String
+
+  @@map("prices")
+}
+
+model UsageEvent {
+  id         BigInt   @id @default(autoincrement())
+  accountId  Int      @map("account_id")
+  priceId    Int      @map("price_id")
+  quantity   Int
+  occurredAt DateTime @map("occurred_at")
+
+  @@index([accountId, occurredAt])
+  @@map("usage_events")
+}
+
+model Invoice {
+  id          Int           @id @default(autoincrement())
+  accountId   Int           @map("account_id")
+  status      String
+  totalCents  Int           @map("total_cents")
+  paidCents   Int           @default(0) @map("paid_cents")
+  currency    String
+  periodStart DateTime      @map("period_start")
+  periodEnd   DateTime      @map("period_end")
+  paidAt      DateTime?     @map("paid_at")
+  account     Account       @relation(fields: [accountId], references: [id])
+  lines       InvoiceLine[]
+
+  @@map("invoices")
+}
+
+model InvoiceLine {
+  id          Int     @id @default(autoincrement())
+  invoiceId   Int     @map("invoice_id")
+  description String
+  quantity    Int
+  amountCents Int     @map("amount_cents")
+  invoice     Invoice @relation(fields: [invoiceId], references: [id])
+
+  @@index([invoiceId])
+  @@map("invoice_lines")
+}
