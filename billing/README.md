@@ -7,6 +7,7 @@ transaction unless it starts with `-- migrate: no-transaction`.
 
 - API: `src/api` (Express)
 - Monthly invoicing: a queue worker calls `closeAccountMonth` once per account
+- Weekly usage digest: `sendUsageDigests`, Mondays 08:00 UTC (cron)
 - `src/consumers`: reads the api's `payments` Redis stream (consumer group `billing`)
 
 Invoice lines are only ever created together with their invoice (nested create).
