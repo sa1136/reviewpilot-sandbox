@@ -1,13 +1,16 @@
 import { createClient } from "redis";
 
+import { handlePaymentSucceeded } from "./payments";
 import { handleRefund } from "./refunds";
-import type { PaymentEvent, PaymentRefunded } from "./types";
+import type { PaymentEvent, PaymentRefunded, PaymentSucceeded } from "./types";
 
 const STREAM = "payments";
 const GROUP = "billing";
 
 export async function dispatch(event: PaymentEvent): Promise<void> {
   switch (event.type) {
+    case "payment.succeeded":
+      return handlePaymentSucceeded(event as PaymentSucceeded);
     case "payment.refunded":
       return handleRefund(event as PaymentRefunded);
     default:
