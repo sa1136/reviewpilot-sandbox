@@ -7,7 +7,13 @@ export async function sendInvoice(invoiceId: number): Promise<void> {
     where: { id: invoiceId },
     include: { lines: true, account: true },
   });
-  const total = invoiceTotal(invoice.lines);
-  await prisma.invoice.update({ where: { id: invoice.id }, data: { totalCents: total, status: "open" } });
-  await sendEmail(invoice.account.id, "invoice", { invoiceId: invoice.id, totalCents: total, currency: invoice.currency });
+  const { subtotalCents, taxCents, totalCents } = await invoiceTotal(invoice.accountId, invoice.lines);
+  await prisma.invoice.update({ where: { id: invoice.id }, data: { totalCents, taxCents, status: "open" } });
+  await sendEmail(invoice.account.id, "invoice", {
+    invoiceId: invoice.id,
+    subtotalCents,
+    taxCents,
+    totalCents,
+    currency: invoice.currency,
+  });
 }

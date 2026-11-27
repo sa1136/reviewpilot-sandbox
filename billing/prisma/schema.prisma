@@ -30,6 +30,13 @@ model FeatureOverride {
   @@map("feature_overrides")
 }
 
+model TaxRate {
+  accountId   Int @id @map("account_id")
+  basisPoints Int @map("basis_points")
+
+  @@map("tax_rates")
+}
+
 model Price {
   id              Int    @id @default(autoincrement())
   code            String @unique
@@ -56,6 +63,7 @@ model Invoice {
   status      String
   totalCents  Int           @map("total_cents")
   paidCents   Int           @default(0) @map("paid_cents")
+  taxCents    Int           @default(0) @map("tax_cents")
   currency    String
   periodStart DateTime      @map("period_start")
   periodEnd   DateTime      @map("period_end")
