@@ -14,7 +14,7 @@ def summary(order: Order) -> OrderSummaryOut:
     return OrderSummaryOut(
         id=order.id,
         status=order.status,
-        total=order.total_cents,
+        total_cents=order.total_cents,
         currency=order.currency,
         created_at=order.created_at,
     )

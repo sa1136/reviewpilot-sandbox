@@ -8,7 +8,7 @@ class OrderSummaryOut(BaseModel):
 
     id: int
     status: str
-    total: int
+    total_cents: int
     currency: str
     created_at: datetime
 
