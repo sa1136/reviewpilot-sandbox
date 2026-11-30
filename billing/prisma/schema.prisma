@@ -30,6 +30,15 @@ model FeatureOverride {
   @@map("feature_overrides")
 }
 
+model InvoicePayment {
+  paymentId   BigInt @id @map("payment_id")
+  invoiceId   Int @map("invoice_id")
+  amountCents Int @map("amount_cents")
+
+  @@index([invoiceId])
+  @@map("invoice_payments")
+}
+
 model Price {
   id              Int    @id @default(autoincrement())
   code            String @unique
