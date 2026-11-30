@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from app.db import get_session
 from app.models import Order
 from app.pagination import page_bounds
-from app.schemas import OrderSummaryOut
+from app.schemas import ItemOut, OrderOut, OrderSummaryOut
 
 router = APIRouter()
 
@@ -20,7 +20,15 @@ def summary(order: Order) -> OrderSummaryOut:
     )
 
 
-@router.get("/merchants/{merchant_id}/orders", response_model=list[OrderSummaryOut])
+def detail(order: Order) -> OrderOut:
+    return OrderOut(
+        **summary(order).model_dump(),
+        customer_name=order.customer.name,
+        items=[ItemOut.model_validate(item) for item in order.items],
+    )
+
+
+@router.get("/merchants/{merchant_id}/orders", response_model=list[OrderOut])
 def list_orders(
     merchant_id: int,
     page: int = Query(0, ge=0),
@@ -35,7 +43,7 @@ def list_orders(
         .offset(offset)
         .limit(limit)
     )
-    return [summary(o) for o in orders]
+    return [detail(o) for o in orders]
 
 
 @router.get("/orders/{order_id}", response_model=OrderSummaryOut)
