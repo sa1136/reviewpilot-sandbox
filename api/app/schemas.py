@@ -19,3 +19,8 @@ class ItemOut(BaseModel):
     sku: str
     quantity: int
     unit_price_cents: int
+
+
+class OrderOut(OrderSummaryOut):
+    customer_name: str
+    items: list[ItemOut]
