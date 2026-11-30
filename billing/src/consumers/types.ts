@@ -7,4 +7,13 @@ export interface PaymentRefunded {
   occurred_at: string | null;
 }
 
-export type PaymentEvent = PaymentRefunded | { type: string };
+export interface PaymentSucceeded {
+  type: "payment.succeeded";
+  payment_id: number;
+  invoice_id: number;
+  amount: number;
+  currency: string;
+  occurred_at: string | null;
+}
+
+export type PaymentEvent = PaymentRefunded | PaymentSucceeded | { type: string };
