@@ -5,7 +5,7 @@ import { canUseFeature } from "../entitlements";
 
 export async function usageReport(req: Request, res: Response): Promise<void> {
   const account = req.account;
-  if (!canUseFeature(account, "usage_reports")) {
+  if (!(await canUseFeature(account, "usage_reports"))) {
     res.status(403).json({ error: "Usage reports are not included in your plan" });
     return;
   }
