@@ -23,7 +23,7 @@ def summary(order: Order) -> OrderSummaryOut:
 @router.get("/merchants/{merchant_id}/orders", response_model=list[OrderSummaryOut])
 def list_orders(
     merchant_id: int,
-    page: int = Query(0, ge=0),
+    page: int = Query(1, ge=1),
     size: int = Query(50, ge=1, le=200),
     session: Session = Depends(get_session),
 ):
